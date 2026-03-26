@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact | Santhosh's Watch Collection</title>
+    <meta
+      name="description"
+      content="Contact Santhosh's Watch Collection and send a message directly to the inbox."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body class="contact-page">
+    <div class="ambient-shape ambient-one"></div>
+    <div class="ambient-shape ambient-two"></div>
+
+    <header class="site-header">
+      <a class="brand" href="/">Santhosh's Watch Collection</a>
+      <nav class="site-nav">
+        <a href="/">Home</a>
+        <a href="/#collection">Collection</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </header>
+
+    <main class="contact-layout">
+      <section class="contact-hero reveal">
+        <p class="eyebrow">Contact The Boutique</p>
+        <h1>Send a message straight to the inbox.</h1>
+        <p>
+          Ask about stock availability, premium gifting, shipping, or bulk
+          watch orders. Messages from this form are delivered directly to your
+          configured email inbox.
+        </p>
+
+        <div class="contact-detail-grid">
+          <article class="story-card">
+            <h3>Fast response</h3>
+            <p>Ideal for product questions and order assistance.</p>
+          </article>
+          <article class="story-card">
+            <h3>Inbox delivery</h3>
+            <p>Your message is sent to the configured Gmail inbox instantly.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact-panel reveal delay-1">
+        <form class="contact-form" id="contactForm">
+          <label>
+            Name
+            <input type="text" name="name" placeholder="Your name" required />
+          </label>
+          <label>
+            Email
+            <input type="email" name="email" placeholder="Your email" required />
+          </label>
+          <label>
+            Phone
+            <input type="tel" name="phone" placeholder="Your phone number" />
+          </label>
+          <label>
+            Subject
+            <input type="text" name="subject" placeholder="Subject" required />
+          </label>
+          <label>
+            Message
+            <textarea
+              name="message"
+              rows="6"
+              placeholder="Write your message"
+              required
+            ></textarea>
+          </label>
+          <button class="checkout-button" type="submit" id="contactButton">
+            Send Message
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" aria-live="polite"></div>
+
+    <footer class="site-footer">
+      <p>Santhosh's Watch Collection</p>
+      <p>Luxury timepieces and direct support. <span data-year></span></p>
+    </footer>
+
+    <script src="/js/ui-effects.js" defer></script>
+    <script src="/js/contact.js" defer></script>
+  </body>
+</html>

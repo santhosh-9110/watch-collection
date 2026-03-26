@@ -1,0 +1,153 @@
+<svg width="700" height="900" viewBox="0 0 700 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="braceletMetal" x1="130" y1="20" x2="570" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6F8FF"/>
+      <stop offset="0.16" stop-color="#A6B1C3"/>
+      <stop offset="0.34" stop-color="#EEF2FF"/>
+      <stop offset="0.52" stop-color="#7E889B"/>
+      <stop offset="0.7" stop-color="#EDF2FF"/>
+      <stop offset="1" stop-color="#8B95A8"/>
+    </linearGradient>
+    <linearGradient id="bezelMetal" x1="190" y1="190" x2="510" y2="510" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.18" stop-color="#B6C0D5"/>
+      <stop offset="0.5" stop-color="#5C667C"/>
+      <stop offset="0.78" stop-color="#E8EEFF"/>
+      <stop offset="1" stop-color="#909AAF"/>
+    </linearGradient>
+    <radialGradient id="dialGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(350 350) rotate(90) scale(210)">
+      <stop offset="0" stop-color="#3E7BFF"/>
+      <stop offset="0.5" stop-color="#193B86"/>
+      <stop offset="1" stop-color="#08152F"/>
+    </radialGradient>
+    <radialGradient id="dialInner" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(350 350) rotate(90) scale(170)">
+      <stop offset="0" stop-color="#2D5CDC"/>
+      <stop offset="0.6" stop-color="#102C71"/>
+      <stop offset="1" stop-color="#07152D"/>
+    </radialGradient>
+    <linearGradient id="glassGloss" x1="190" y1="120" x2="510" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="white" stop-opacity="0.75"/>
+      <stop offset="0.25" stop-color="white" stop-opacity="0.18"/>
+      <stop offset="0.6" stop-color="white" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="white" stop-opacity="0.12"/>
+    </linearGradient>
+    <filter id="softShadow" x="60" y="0" width="580" height="900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="28" stdDeviation="28" flood-color="#000000" flood-opacity="0.36"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#122F7A" flood-opacity="0.22"/>
+    </filter>
+    <filter id="glowBlue" x="122" y="102" width="456" height="456" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="0" stdDeviation="22" flood-color="#2E7BFF" flood-opacity="0.34"/>
+    </filter>
+    <filter id="smallShadow" x="235" y="235" width="230" height="230" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#softShadow)">
+    <ellipse cx="350" cy="794" rx="170" ry="38" fill="#000814" fill-opacity="0.42"/>
+
+    <g opacity="0.98">
+      <rect x="248" y="14" width="204" height="176" rx="38" fill="url(#braceletMetal)"/>
+      <rect x="248" y="710" width="204" height="176" rx="38" fill="url(#braceletMetal)"/>
+
+      <g opacity="0.95">
+        <rect x="258" y="34" width="184" height="30" rx="12" fill="#CAD3E4" fill-opacity="0.7"/>
+        <rect x="258" y="70" width="184" height="32" rx="12" fill="#A8B2C5" fill-opacity="0.76"/>
+        <rect x="258" y="108" width="184" height="34" rx="12" fill="#E7EDFF" fill-opacity="0.82"/>
+        <rect x="258" y="148" width="184" height="26" rx="12" fill="#95A0B6" fill-opacity="0.76"/>
+
+        <rect x="258" y="726" width="184" height="30" rx="12" fill="#CAD3E4" fill-opacity="0.7"/>
+        <rect x="258" y="762" width="184" height="32" rx="12" fill="#A8B2C5" fill-opacity="0.76"/>
+        <rect x="258" y="800" width="184" height="34" rx="12" fill="#E7EDFF" fill-opacity="0.82"/>
+        <rect x="258" y="840" width="184" height="26" rx="12" fill="#95A0B6" fill-opacity="0.76"/>
+      </g>
+    </g>
+
+    <rect x="286" y="156" width="128" height="72" rx="24" fill="url(#braceletMetal)"/>
+    <rect x="286" y="672" width="128" height="72" rx="24" fill="url(#braceletMetal)"/>
+
+    <g>
+      <rect x="498" y="280" width="44" height="52" rx="16" fill="url(#bezelMetal)"/>
+      <rect x="524" y="306" width="30" height="40" rx="14" fill="#D8E0F2"/>
+      <rect x="486" y="386" width="42" height="48" rx="16" fill="url(#bezelMetal)"/>
+      <rect x="486" y="232" width="42" height="48" rx="16" fill="url(#bezelMetal)"/>
+    </g>
+
+    <g filter="url(#glowBlue)">
+      <circle cx="350" cy="350" r="192" fill="#0B1630"/>
+    </g>
+
+    <circle cx="350" cy="350" r="186" fill="url(#bezelMetal)"/>
+    <circle cx="350" cy="350" r="172" fill="#09121F"/>
+    <circle cx="350" cy="350" r="156" fill="url(#dialGlow)"/>
+    <circle cx="350" cy="350" r="126" fill="url(#dialInner)" fill-opacity="0.95"/>
+
+    <circle cx="350" cy="350" r="150" stroke="#F3F7FF" stroke-opacity="0.16" stroke-width="2"/>
+    <circle cx="350" cy="350" r="116" stroke="#89A8FF" stroke-opacity="0.24" stroke-width="2"/>
+
+    <g stroke="#EEF5FF" stroke-width="10" stroke-linecap="round">
+      <line x1="350" y1="212" x2="350" y2="244"/>
+      <line x1="488" y1="350" x2="456" y2="350"/>
+      <line x1="350" y1="488" x2="350" y2="456"/>
+      <line x1="212" y1="350" x2="244" y2="350"/>
+    </g>
+
+    <g stroke="#E6EEFF" stroke-opacity="0.95" stroke-linecap="round">
+      <line x1="350" y1="208" x2="350" y2="228" stroke-width="8"/>
+      <line x1="350" y1="472" x2="350" y2="492" stroke-width="8"/>
+      <line x1="208" y1="350" x2="228" y2="350" stroke-width="8"/>
+      <line x1="472" y1="350" x2="492" y2="350" stroke-width="8"/>
+
+      <line x1="415.5" y1="223.6" x2="406.5" y2="241.4" stroke-width="7"/>
+      <line x1="456.4" y1="284.5" x2="438.6" y2="293.5" stroke-width="7"/>
+      <line x1="456.4" y1="415.5" x2="438.6" y2="406.5" stroke-width="7"/>
+      <line x1="415.5" y1="476.4" x2="406.5" y2="458.6" stroke-width="7"/>
+      <line x1="284.5" y1="476.4" x2="293.5" y2="458.6" stroke-width="7"/>
+      <line x1="243.6" y1="415.5" x2="261.4" y2="406.5" stroke-width="7"/>
+      <line x1="243.6" y1="284.5" x2="261.4" y2="293.5" stroke-width="7"/>
+      <line x1="284.5" y1="223.6" x2="293.5" y2="241.4" stroke-width="7"/>
+    </g>
+
+    <g stroke="#E6EEFF" stroke-opacity="0.92" stroke-width="2">
+      <circle cx="298" cy="314" r="34"/>
+      <circle cx="403" cy="314" r="34"/>
+      <circle cx="350" cy="404" r="34"/>
+    </g>
+
+    <g stroke="#EEF5FF" stroke-opacity="0.9" stroke-linecap="round">
+      <line x1="298" y1="314" x2="298" y2="294" stroke-width="4"/>
+      <line x1="298" y1="314" x2="315" y2="305" stroke-width="3"/>
+      <line x1="403" y1="314" x2="403" y2="296" stroke-width="4"/>
+      <line x1="403" y1="314" x2="388" y2="323" stroke-width="3"/>
+      <line x1="350" y1="404" x2="350" y2="387" stroke-width="4"/>
+      <line x1="350" y1="404" x2="362" y2="416" stroke-width="3"/>
+    </g>
+
+    <g opacity="0.95">
+      <path d="M342 350L350 246L358 350H342Z" fill="#F9FCFF"/>
+      <path d="M344 350L430 304L354 360L344 350Z" fill="#F9FCFF"/>
+      <path d="M346 352L274 420L350 360L346 352Z" fill="#FF5475"/>
+      <circle cx="350" cy="350" r="11" fill="#F8FBFF"/>
+      <circle cx="350" cy="350" r="4" fill="#0C1735"/>
+    </g>
+
+    <g opacity="0.95" fill="#EEF5FF">
+      <rect x="344" y="189" width="12" height="22" rx="5"/>
+      <rect x="489" y="344" width="22" height="12" rx="5"/>
+      <rect x="344" y="489" width="12" height="22" rx="5"/>
+      <rect x="189" y="344" width="22" height="12" rx="5"/>
+    </g>
+
+    <g fill="#FF5E7E">
+      <path d="M450 253H468V261H456V269H450V253Z"/>
+      <path d="M214 415H226V427H214V415Z"/>
+      <path d="M419 446H433V454H427V468H419V446Z"/>
+      <path d="M255 250H269V264H255V250Z"/>
+    </g>
+
+    <path d="M226 170C278 142 422 142 474 170" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="18" stroke-linecap="round"/>
+    <path d="M226 530C278 558 422 558 474 530" stroke="#0A1428" stroke-opacity="0.34" stroke-width="18" stroke-linecap="round"/>
+
+    <path d="M224 198C275 181 426 180 477 198" stroke="url(#glassGloss)" stroke-opacity="0.84" stroke-width="26" stroke-linecap="round"/>
+  </g>
+</svg>
