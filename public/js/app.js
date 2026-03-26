@@ -337,7 +337,7 @@ function renderShippingLabels() {
         ? `${formatCurrency(option.fee)} or free over ${formatCurrency(
             state.freeShippingThreshold
           )}`
-        : `${formatCurrency(option.fee)} • ${option.eta}`;
+        : `${formatCurrency(option.fee)} | ${option.eta}`;
   });
 }
 

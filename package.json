@@ -2,10 +2,10 @@
   "name": "santhoshs-watch-collection",
   "version": "1.0.0",
   "description": "Luxury watch shopping website with cart, checkout, MySQL storage, and email contact form.",
-  "main": "server.js",
+  "main": "local-server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node local-server.js",
+    "dev": "node --watch local-server.js"
   },
   "keywords": [
     "watch-store",

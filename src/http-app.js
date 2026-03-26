@@ -1,27 +1,26 @@
-const dotenv = require("dotenv");
 const path = require("path");
 const express = require("express");
 
-dotenv.config({ quiet: true });
-
 const {
-  initDatabase,
   getWatches,
   createOrder,
   saveContactMessage,
-} = require("./src/db");
-const { sendContactEmail } = require("./src/mailer");
+} = require("./db");
+const { sendContactEmail } = require("./mailer");
 const {
   SHIPPING_OPTIONS,
   FREE_STANDARD_SHIPPING_THRESHOLD,
-} = require("./src/pricing");
+} = require("./pricing");
 
+const CONTACT_UNAVAILABLE_MESSAGE =
+  "Contact is temporarily unavailable. Please try again later.";
+
+const publicPath = path.join(__dirname, "..", "public");
 const app = express();
-const PORT = Number(process.env.PORT) || 5000;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(publicPath));
 
 app.get("/api/health", (req, res) => {
   res.json({ ok: true });
@@ -29,7 +28,8 @@ app.get("/api/health", (req, res) => {
 
 app.get("/api/watches", async (req, res, next) => {
   try {
-    const watches = await getWatches();
+    const watches = await getWatches({ allowFallback: true });
+
     res.json({
       watches,
       shippingOptions: Object.values(SHIPPING_OPTIONS),
@@ -73,36 +73,82 @@ app.post("/api/contact", async (req, res, next) => {
     assert(subject.length >= 3, "Please enter a subject.");
     assert(message.length >= 10, "Please enter a longer message.");
 
-    await sendContactEmail({
-      name,
-      email,
-      phone,
-      subject,
-      message,
-    });
+    let emailSent = false;
+    let messageSaved = false;
+    let emailError = null;
+    let storageError = null;
 
-    await saveContactMessage({
-      name,
-      email,
-      phone,
-      subject,
-      message,
-    });
+    try {
+      await sendContactEmail({
+        name,
+        email,
+        phone,
+        subject,
+        message,
+      });
+      emailSent = true;
+    } catch (error) {
+      emailError = error;
+    }
 
-    res.json({ message: "Your message has been sent to the inbox." });
+    try {
+      await saveContactMessage({
+        name,
+        email,
+        phone,
+        subject,
+        message,
+      });
+      messageSaved = true;
+    } catch (error) {
+      storageError = error;
+    }
+
+    if (emailSent && messageSaved) {
+      res.json({ message: "Your message has been sent to the inbox." });
+      return;
+    }
+
+    if (messageSaved) {
+      res.json({
+        message:
+          "Your message was received. Email forwarding is not configured right now.",
+      });
+      return;
+    }
+
+    if (emailSent) {
+      res.json({ message: "Your message has been sent to the inbox." });
+      return;
+    }
+
+    if (emailError && storageError) {
+      throw createPublicError(503, CONTACT_UNAVAILABLE_MESSAGE);
+    }
+
+    throw (
+      emailError ||
+      storageError ||
+      createPublicError(503, CONTACT_UNAVAILABLE_MESSAGE)
+    );
   } catch (error) {
     next(error);
   }
 });
 
+app.get("/", (req, res) => {
+  res.sendFile(path.join(publicPath, "index.html"));
+});
+
 app.get("/contact", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "contact.html"));
+  res.sendFile(path.join(publicPath, "contact.html"));
 });
 
 app.use((error, req, res, next) => {
   const statusCode = error.statusCode || 500;
   const message =
-    statusCode >= 500 ? "Something went wrong on the server." : error.message;
+    error.publicMessage ||
+    (statusCode >= 500 ? "Something went wrong on the server." : error.message);
 
   if (statusCode >= 500) {
     console.error(error);
@@ -110,22 +156,6 @@ app.use((error, req, res, next) => {
 
   res.status(statusCode).json({ message });
 });
-
-async function start() {
-  try {
-    await initDatabase();
-    app.listen(PORT, () => {
-      console.log(
-        `Santhosh's Watch Collection is running on http://localhost:${PORT}`
-      );
-    });
-  } catch (error) {
-    console.error("Failed to start the application:", error);
-    process.exit(1);
-  }
-}
-
-start();
 
 function normalizeText(value) {
   return String(value || "").trim();
@@ -137,8 +167,15 @@ function isValidEmail(email) {
 
 function assert(condition, message) {
   if (!condition) {
-    const error = new Error(message);
-    error.statusCode = 400;
-    throw error;
+    throw createPublicError(400, message);
   }
 }
+
+function createPublicError(statusCode, message) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  error.publicMessage = message;
+  return error;
+}
+
+module.exports = app;

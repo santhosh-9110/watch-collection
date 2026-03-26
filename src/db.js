@@ -108,7 +108,21 @@ const pool = mysql.createPool({
   ssl: dbConfig.ssl ? { rejectUnauthorized: false } : undefined,
 });
 
+let databaseInitPromise = null;
+let fallbackCatalogWarningShown = false;
+
 async function initDatabase() {
+  if (!databaseInitPromise) {
+    databaseInitPromise = initializeDatabase().catch((error) => {
+      databaseInitPromise = null;
+      throw error;
+    });
+  }
+
+  return databaseInitPromise;
+}
+
+async function initializeDatabase() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS watches (
       id INT PRIMARY KEY AUTO_INCREMENT,
@@ -202,22 +216,54 @@ async function initDatabase() {
   }
 }
 
-async function getWatches() {
-  const [rows] = await pool.query(`
-    SELECT
-      id,
-      title,
-      collection_name AS collectionName,
-      badge,
-      description,
-      price,
-      image_url AS imageUrl,
-      inventory
-    FROM watches
-    ORDER BY price DESC, title ASC
-  `);
+async function getWatches(options = {}) {
+  const { allowFallback = false } = options;
 
-  return rows;
+  try {
+    await initDatabase();
+
+    const [rows] = await pool.query(`
+      SELECT
+        id,
+        title,
+        collection_name AS collectionName,
+        badge,
+        description,
+        price,
+        image_url AS imageUrl,
+        inventory
+      FROM watches
+      ORDER BY price DESC, title ASC
+    `);
+
+    return rows;
+  } catch (error) {
+    if (allowFallback) {
+      if (!fallbackCatalogWarningShown) {
+        fallbackCatalogWarningShown = true;
+        console.error(
+          "Database unavailable. Serving the seeded watch catalog as a fallback.",
+          error
+        );
+      }
+
+      return seedWatches.map((watch, index) => ({
+        id: index + 1,
+        title: watch.title,
+        collectionName: watch.collection,
+        badge: watch.badge,
+        description: watch.description,
+        price: watch.price,
+        imageUrl: watch.imageUrl,
+        inventory: watch.inventory,
+      }));
+    }
+
+    throw createStorageError(
+      "The watch catalog is temporarily unavailable. Please try again later.",
+      error
+    );
+  }
 }
 
 async function createOrder({ customer, items, shippingMethod }) {
@@ -241,34 +287,39 @@ async function createOrder({ customer, items, shippingMethod }) {
   const watchIds = [...new Set((items || []).map((item) => Number(item.watchId)))];
   assert(watchIds.length > 0, "Please add at least one watch to the cart.");
 
-  const placeholders = watchIds.map(() => "?").join(", ");
-  const [watchRows] = await pool.query(
-    `
-      SELECT id, title, price, inventory
-      FROM watches
-      WHERE id IN (${placeholders})
-    `,
-    watchIds
-  );
-
-  const catalogMap = new Map(watchRows.map((watch) => [watch.id, watch]));
-  const summary = calculateOrderSummary(catalogMap, items, shippingMethod);
-
-  summary.items.forEach((item) => {
-    const watch = catalogMap.get(item.watchId);
-    if (watch.inventory < item.quantity) {
-      const error = new Error(
-        `${watch.title} has only ${watch.inventory} piece(s) available.`
-      );
-      error.statusCode = 400;
-      throw error;
-    }
-  });
-
-  const connection = await pool.getConnection();
+  let connection = null;
+  let transactionStarted = false;
 
   try {
+    await initDatabase();
+
+    const placeholders = watchIds.map(() => "?").join(", ");
+    const [watchRows] = await pool.query(
+      `
+        SELECT id, title, price, inventory
+        FROM watches
+        WHERE id IN (${placeholders})
+      `,
+      watchIds
+    );
+
+    const catalogMap = new Map(watchRows.map((watch) => [watch.id, watch]));
+    const summary = calculateOrderSummary(catalogMap, items, shippingMethod);
+
+    summary.items.forEach((item) => {
+      const watch = catalogMap.get(item.watchId);
+      if (watch.inventory < item.quantity) {
+        const error = new Error(
+          `${watch.title} has only ${watch.inventory} piece(s) available.`
+        );
+        error.statusCode = 400;
+        throw error;
+      }
+    });
+
+    connection = await pool.getConnection();
     await connection.beginTransaction();
+    transactionStarted = true;
 
     const [orderResult] = await connection.query(
       `
@@ -342,26 +393,51 @@ async function createOrder({ customer, items, shippingMethod }) {
       summary,
     };
   } catch (error) {
-    await connection.rollback();
-    throw error;
+    if (connection && transactionStarted) {
+      await connection.rollback();
+    }
+
+    if (error.statusCode) {
+      throw error;
+    }
+
+    throw createStorageError(
+      "Orders are temporarily unavailable. Please try again later.",
+      error
+    );
   } finally {
-    connection.release();
+    if (connection) {
+      connection.release();
+    }
   }
 }
 
 async function saveContactMessage({ name, email, phone, subject, message }) {
-  await pool.query(
-    `
-      INSERT INTO contact_messages (
-        name,
-        email,
-        phone,
-        subject,
-        message
-      ) VALUES (?, ?, ?, ?, ?)
-    `,
-    [name, email, phone || null, subject, message]
-  );
+  try {
+    await initDatabase();
+
+    await pool.query(
+      `
+        INSERT INTO contact_messages (
+          name,
+          email,
+          phone,
+          subject,
+          message
+        ) VALUES (?, ?, ?, ?, ?)
+      `,
+      [name, email, phone || null, subject, message]
+    );
+  } catch (error) {
+    if (error.statusCode) {
+      throw error;
+    }
+
+    throw createStorageError(
+      "Contact is temporarily unavailable. Please try again later.",
+      error
+    );
+  }
 }
 
 function normalizeText(value) {
@@ -378,6 +454,14 @@ function assert(condition, message) {
     error.statusCode = 400;
     throw error;
   }
+}
+
+function createStorageError(message, cause) {
+  const error = new Error(message);
+  error.statusCode = 503;
+  error.publicMessage = message;
+  error.cause = cause;
+  return error;
 }
 
 module.exports = {
